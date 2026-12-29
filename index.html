@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hall da Zerada 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap');
+:root{--bg:#090b12;--panel:#111522;--panel2:#171d2c;--line:#293149;--muted:#9ba5bb;--text:#f5f7ff;--gold:#f7c95c;--silver:#c8d1e2;--bronze:#d99164;--accent:#8d7bff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#242449 0,transparent 48%),var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:42px 42px}
+.wrap{max-width:1180px;margin:auto;padding:38px 24px 70px;position:relative}
+header{text-align:center;margin:15px auto 34px}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:4px;font-weight:800;text-transform:uppercase}
+h1{font-family:'Barlow Condensed',sans-serif;font-size:clamp(48px,8vw,88px);line-height:.9;margin:14px 0 12px;letter-spacing:1px;text-transform:uppercase;text-shadow:0 5px 35px #8d7bff35}
+h1 span{color:var(--gold)}.subtitle{color:var(--muted);font-size:14px;max-width:580px;margin:auto;line-height:1.6}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:32px 0 18px;flex-wrap:wrap}
+.section-title{font-family:'Barlow Condensed';font-size:26px;text-transform:uppercase;letter-spacing:1.5px}
+button{font:inherit;cursor:pointer;border:0;transition:.2s}button:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.primary{background:linear-gradient(135deg,#9c8aff,#6f5be9);color:white;padding:12px 18px;border-radius:12px;font-weight:800;box-shadow:0 8px 24px #7664ef35}
+.ghost{background:#ffffff0b;color:#dbe1f2;border:1px solid var(--line);padding:10px 14px;border-radius:10px;font-weight:700}
+.players{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:24px}
+.player-tab{padding:10px 16px;border-radius:999px;background:#121827;border:1px solid var(--line);color:#aeb8cc;font-weight:700}
+.player-tab.active{background:#292449;border-color:#8d7bff;color:#fff;box-shadow:0 0 0 3px #8d7bff18}
+.empty{border:1px dashed #3a4560;border-radius:20px;padding:50px 20px;text-align:center;color:var(--muted);background:#111522aa}
+.empty .emoji{font-size:40px;margin-bottom:12px}.empty h3{color:white;margin:0 0 8px;font-size:20px}
+.podium-shell{background:linear-gradient(145deg,#171d2c,#101522);border:1px solid #303951;border-radius:24px;padding:24px;box-shadow:0 22px 70px #0006;overflow:hidden;position:relative}
+.podium-shell:before{content:"";position:absolute;width:360px;height:220px;right:-120px;top:-130px;background:#8978ff22;filter:blur(45px);border-radius:50%}
+.player-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px;position:relative}
+.player-heading h2{font-family:'Barlow Condensed';font-size:35px;text-transform:uppercase;margin:0;letter-spacing:1px}
+.player-heading p{color:var(--muted);margin:4px 0 0;font-size:12px}
+.count{font-size:11px;color:#b9c3d8;background:#ffffff0b;border:1px solid var(--line);padding:8px 11px;border-radius:99px;white-space:nowrap}
+.podium{display:grid;grid-template-columns:1fr 1.08fr 1fr;align-items:end;gap:14px;max-width:850px;margin:0 auto 10px;position:relative}
+.slot{min-width:0;text-align:center;position:relative}.slot.first{order:2}.slot.second{order:1}.slot.third{order:3}
+.medal{font-size:26px;margin-bottom:8px;filter:drop-shadow(0 4px 8px #0008)}
+.cover{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:13px;border:1px solid #ffffff25;background:linear-gradient(135deg,#222a3d,#121725);box-shadow:0 12px 26px #0008}
+.cover-wrap{position:relative;max-width:220px;margin:0 auto 12px}.first .cover-wrap{max-width:250px}
+.place-label{font-family:'Barlow Condensed';font-size:23px;letter-spacing:1.2px;font-weight:800;margin:0 0 4px}
+.first .place-label{color:var(--gold)}.second .place-label{color:var(--silver)}.third .place-label{color:var(--bronze)}
+.game-name{font-size:14px;font-weight:800;line-height:1.3;margin:5px auto 3px;max-width:220px;overflow-wrap:anywhere}
+.game-meta{font-size:11px;color:var(--muted);min-height:16px}
+.pedestal{margin-top:14px;border-radius:12px 12px 4px 4px;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed';font-size:42px;font-weight:900;color:#ffffffb8;text-shadow:0 3px 12px #0008}
+.first .pedestal{height:100px;background:linear-gradient(145deg,#9b792d,#59451d);border:1px solid #d9b654}
+.second .pedestal{height:76px;background:linear-gradient(145deg,#59657b,#30394b);border:1px solid #8d9bb1}
+.third .pedestal{height:58px;background:linear-gradient(145deg,#8a5538,#4b3025);border:1px solid #c17e55}
+.extra-games{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:13px;margin-top:26px}
+.extra{background:#0d1220;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:left;position:relative}
+.extra img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;background:#20283a}
+.extra strong{display:block;font-size:12px;margin:8px 0 2px;line-height:1.35}.extra small{color:var(--muted);font-size:10px}
+.extra .rank{position:absolute;top:16px;left:16px;background:#0b0e18dd;border:1px solid #ffffff30;padding:4px 7px;border-radius:7px;font-size:10px;font-weight:800}
+.card-actions{display:flex;gap:6px;margin-top:9px}.mini{flex:1;padding:7px;border-radius:7px;background:#ffffff0b;color:#cbd4e7;font-size:10px;font-weight:700;border:1px solid #ffffff12}
+.remove{color:#ff9d9d}
+.footer-note{text-align:center;color:#68738a;font-size:11px;margin-top:22px}
+.modal-backdrop{position:fixed;inset:0;background:#05070dcc;backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modal-backdrop.show{display:flex}.modal{width:min(100%,480px);background:#151b2a;border:1px solid #3a4560;border-radius:20px;padding:24px;box-shadow:0 25px 80px #000b}
+.modal h2{font-family:'Barlow Condensed';font-size:31px;text-transform:uppercase;margin:0 0 5px}.modal p{color:var(--muted);font-size:12px;margin:0 0 18px;line-height:1.5}
+.field{margin:13px 0}.field label{display:block;font-size:11px;font-weight:800;color:#b9c4d9;margin-bottom:7px;text-transform:uppercase;letter-spacing:1px}
+input,select{width:100%;padding:12px 13px;background:#0b101c;border:1px solid #35405a;border-radius:10px;color:white;font:inherit;font-size:13px;outline:none}
+input:focus,select:focus{border-color:#9484ff;box-shadow:0 0 0 3px #9484ff20}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.hint{font-size:10px;color:#77839b;margin-top:6px}
+@media(max-width:620px){.wrap{padding:25px 14px 50px}.podium-shell{padding:15px}.podium{gap:8px}.cover-wrap,.first .cover-wrap{max-width:none}.medal{font-size:21px}.place-label{font-size:18px}.game-name{font-size:11px}.pedestal{font-size:32px}.first .pedestal{height:78px}.second .pedestal{height:60px}.third .pedestal{height:45px}.player-heading h2{font-size:29px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Edição especial • 2026</div>
+  <h1>Hall da <span>Zerada</span></h1>
+  <p class="subtitle">Os jogos que marcaram o ano. Cada jogador tem seu próprio pódio — escolha os favoritos, eternize as capas e celebre as zeradas.</p>
+</header>
+<div class="topbar">
+  <div class="section-title">◆ Jogadores</div>
+  <button class="primary" id="addPlayerBtn">＋ Adicionar jogador</button>
+</div>
+<div class="players" id="players"></div>
+<div class="topbar">
+  <div class="section-title">◆ Pódio pessoal</div>
+  <button class="ghost" id="addGameBtn">＋ Adicionar jogo</button>
+</div>
+<main id="content"></main>
+<div class="footer-note">FEITO PARA CELEBRAR AS HISTÓRIAS QUE VOCÊS LEVARAM ATÉ O FIM • 2026</div>
+</div>
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <h2 id="modalTitle">Adicionar jogo</h2>
+    <p id="modalDesc">Preencha os dados para colocar mais uma conquista no pódio.</p>
+    <form id="entryForm">
+      <div class="field" id="playerField"><label for="playerName">Nome do jogador</label><input id="playerName" maxlength="30" placeholder="Ex.: Gabriel" /></div>
+      <div class="field" id="gameField"><label for="gameName">Nome do jogo</label><input id="gameName" maxlength="70" placeholder="Ex.: Resident Evil 4" /></div>
+      <div class="field" id="imageField"><label for="gameImage">Link da imagem da capa</label><input id="gameImage" type="url" placeholder="https://.../capa-do-jogo.jpg" /></div>
+      <div class="field" id="noteField"><label for="gameNote">Comentário (opcional)</label><input id="gameNote" maxlength="60" placeholder="Ex.: Minha maior surpresa do ano" /></div>
+      <div class="field" id="rankField"><label for="gameRank">Posição no pódio</label><select id="gameRank"><option value="1">🥇 1º lugar</option><option value="2">🥈 2º lugar</option><option value="3">🥉 3º lugar</option><option value="4">Menção honrosa (próxima posição)</option></select></div>
+      <div class="hint">Dica: use um link direto para a imagem (.jpg, .png ou .webp). Seus dados ficam compartilhados com os amigos.</div>
+      <div class="modal-actions"><button type="button" class="ghost" id="cancelBtn">Cancelar</button><button class="primary" type="submit">Salvar</button></div>
+    </form>
+  </div>
+</div>
+<script>
+// 1) Preencha com os dados do seu projeto Supabase (Project Settings > API).
+const SUPABASE_URL = 'https://qlaujvkjnxzemfkirurx.supabase.co/rest/v1/';
+const SUPABASE_ANON_KEY = 'sb_publishable_Z3CwedGdYvBDGzpuUfENXA_vtoMmvaB';
+
+const $=id=>document.getElementById(id);
+const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let supabase, userId, state={players:[],selected:null}, editing=null;
+
+function showError(error){
+  console.error(error);
+  alert('Não foi possível salvar/carregar os dados. Confira a configuração do Supabase e as políticas RLS.\\n\\n'+(error?.message||error));
+}
+async function init(){
+  if(!window.supabase){alert('A biblioteca Supabase não carregou. Verifique sua conexão.');return}
+  if(SUPABASE_URL.startsWith('COLE_AQUI') || SUPABASE_ANON_KEY.startsWith('COLE_AQUI')){
+    $('content').innerHTML='<div class="empty"><div class="emoji">⚙️</div><h3>Falta configurar o Supabase</h3><p>Abra o arquivo HTML e preencha SUPABASE_URL e SUPABASE_ANON_KEY no começo do script.</p></div>';
+    $('addPlayerBtn').disabled=true; $('addGameBtn').disabled=true; return;
+  }
+  supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  try{
+    let {data:{session},error}=await supabase.auth.getSession(); if(error)throw error;
+    if(!session){const result=await supabase.auth.signInAnonymously();if(result.error)throw result.error;session=result.data.session}
+    userId=session.user.id;
+    await loadData();
+  }catch(e){showError(e)}
+}
+async function loadData(){
+  const {data:players,error}=await supabase.from('players').select('id,name,owner_id,created_at').order('created_at');
+  if(error)throw error;
+  const {data:games,error:gameError}=await supabase.from('games').select('id,player_id,name,image,note,rank,created_at').order('created_at');
+  if(gameError)throw gameError;
+  state.players=(players||[]).map(p=>({...p,games:(games||[]).filter(g=>g.player_id===p.id).map(g=>({...g,created:new Date(g.created_at).getTime()}))}));
+  if(!state.players.some(p=>p.id===state.selected))state.selected=state.players[0]?.id||null;
+  render();
+}
+function selected(){return state.players.find(p=>p.id===state.selected)}
+async function refresh(){try{await loadData()}catch(e){showError(e)}}
+function render(){
+  $('players').innerHTML=state.players.map(p=>`<button class="player-tab ${p.id===state.selected?'active':''}" data-player="${p.id}">${escapeHtml(p.name)}</button>`).join('');
+  document.querySelectorAll('[data-player]').forEach(b=>b.onclick=()=>{state.selected=b.dataset.player;render()});
+  const p=selected();
+  if(!p){$('content').innerHTML=`<div class="empty"><div class="emoji">🏆</div><h3>O primeiro nome entra para a história</h3><p>Adicione os jogadores e montem os pódios das melhores zeradas de 2026.</p><button class="primary" onclick="openPlayer()">＋ Cadastrar primeiro jogador</button></div>`;$('addGameBtn').disabled=true;$('addGameBtn').style.opacity='.45';return}
+  $('addGameBtn').disabled=false;$('addGameBtn').style.opacity='1';
+  const games=[...p.games].sort((a,b)=>a.rank-b.rank||a.created-b.created);
+  const podium=[1,2,3].map(n=>games.find(g=>g.rank===n));
+  const slot=(g,n)=>`<div class="slot ${['','first','second','third'][n]}">
+    <div class="medal">${['','🥇','🥈','🥉'][n]}</div>
+    ${g?`<div class="cover-wrap"><img class="cover" src="${escapeHtml(g.image)}" alt="Capa de ${escapeHtml(g.name)}" onerror="this.style.opacity='.2';this.title='Não foi possível carregar a imagem'"></div>
+    <div class="place-label">${n===1?'CAMPEÃO':n===2?'VICE-CAMPEÃO':'3º LUGAR'}</div><div class="game-name">${escapeHtml(g.name)}</div><div class="game-meta">${escapeHtml(g.note)}</div>
+    ${p.owner_id===userId?`<div class="card-actions"><button class="mini" onclick="editGame('${g.id}')">Editar</button><button class="mini remove" onclick="deleteGame('${g.id}')">Remover</button></div>`:''}`
+    :`<div class="cover-wrap"><div class="cover" style="display:grid;place-items:center;color:#68738a;font-size:34px">＋</div></div><div class="place-label">${n===1?'CAMPEÃO':n===2?'VICE-CAMPEÃO':'3º LUGAR'}</div><div class="game-meta">Espaço disponível</div>${p.owner_id===userId?`<button class="mini" style="margin-top:10px" onclick="openGame(${n})">Adicionar jogo</button>`:''}`}
+    <div class="pedestal">${n}</div></div>`;
+  $('content').innerHTML=`<section class="podium-shell"><div class="player-heading"><div><h2>${escapeHtml(p.name)}</h2><p>Seleção pessoal de jogos zerados em 2026</p></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end"><span class="count">${games.length} ${games.length===1?'JOGO':'JOGOS'}</span>${p.owner_id===userId?`<button class="mini remove" style="padding:9px 11px" onclick="deletePlayer('${p.id}')">Excluir jogador</button>`:''}</div></div>
+    <div class="podium">${slot(podium[0],1)}${slot(podium[1],2)}${slot(podium[2],3)}</div>
+    ${games.some(g=>g.rank>3)?`<div class="section-title" style="font-size:20px;margin:28px 0 12px">Menções honrosas</div><div class="extra-games">${games.filter(g=>g.rank>3).map((g,i)=>`<article class="extra"><span class="rank">#${i+4}</span><img src="${escapeHtml(g.image)}" alt="" onerror="this.style.opacity='.2'"><strong>${escapeHtml(g.name)}</strong><small>${escapeHtml(g.note)}</small>${p.owner_id===userId?`<div class="card-actions"><button class="mini" onclick="editGame('${g.id}')">Editar</button><button class="mini remove" onclick="deleteGame('${g.id}')">Remover</button></div>`:''}</article>`).join('')}</div>`:''}
+    </section>`;
+}
+function showModal(){$('modalBackdrop').classList.add('show')}
+function closeModal(){$('modalBackdrop').classList.remove('show');$('entryForm').reset();editing=null}
+function openPlayer(){editing=null;$('modalTitle').textContent='Novo jogador';$('modalDesc').textContent='Cada pessoa terá seu próprio pódio.';$('playerField').style.display='block';['gameField','imageField','noteField','rankField'].forEach(id=>$(id).style.display='none');showModal()}
+function openGame(rank=1){if(!selected()||selected().owner_id!==userId)return;editing=null;$('modalTitle').textContent='Adicionar jogo';$('modalDesc').textContent='Registre uma das suas zeradas marcantes.';$('playerField').style.display='none';['gameField','imageField','noteField','rankField'].forEach(id=>$(id).style.display='block');$('gameRank').value=String(rank);showModal()}
+function editGame(id){const p=selected(),g=p?.games.find(x=>x.id===id);if(!g||p.owner_id!==userId)return;editing=id;openGame(g.rank);$('modalTitle').textContent='Editar jogo';$('gameName').value=g.name;$('gameImage').value=g.image;$('gameNote').value=g.note||'';$('gameRank').value=String(g.rank)}
+async function normalizeRanks(p){
+  const extras=p.games.filter(g=>g.rank>3).sort((a,b)=>a.rank-b.rank||a.created-b.created);
+  for(let i=0;i<extras.length;i++){const {error}=await supabase.from('games').update({rank:i+4}).eq('id',extras[i].id);if(error)throw error}
+}
+async function deleteGame(id){if(!confirm('Remover este jogo do pódio?'))return;try{const {error}=await supabase.from('games').delete().eq('id',id);if(error)throw error;await refresh()}catch(e){showError(e)}}
+async function deletePlayer(id){
+  const p=state.players.find(x=>x.id===id);if(!p||p.owner_id!==userId)return;
+  if(!confirm(`Excluir o jogador "${p.name}" e todos os jogos cadastrados no pódio dele? Esta ação não pode ser desfeita.`))return;
+  try{const {error}=await supabase.from('players').delete().eq('id',id);if(error)throw error;state.selected=null;await refresh()}catch(e){showError(e)}
+}
+$('entryForm').onsubmit=async e=>{
+  e.preventDefault();
+  try{
+    if(editing){
+      const {error}=await supabase.from('games').update({name:$('gameName').value.trim(),image:$('gameImage').value.trim(),note:$('gameNote').value.trim(),rank:Number($('gameRank').value)}).eq('id',editing);
+      if(error)throw error;
+    }else if($('playerField').style.display!=='none'){
+      const name=$('playerName').value.trim();if(!name)return;
+      const {data,error}=await supabase.from('players').insert({name,owner_id:userId}).select('id').single();if(error)throw error;state.selected=data.id;
+    }else{
+      const name=$('gameName').value.trim(),image=$('gameImage').value.trim();if(!name||!image)return;
+      const p=selected(),chosenRank=Number($('gameRank').value),rank=chosenRank>3?Math.max(4,...p.games.filter(g=>g.rank>3).map(g=>g.rank+1)):chosenRank;
+      const {error}=await supabase.from('games').insert({player_id:p.id,name,image,note:$('gameNote').value.trim(),rank});if(error)throw error;
+    }
+    closeModal();await refresh();
+  }catch(err){showError(err)}
+};
+$('addPlayerBtn').onclick=openPlayer;$('addGameBtn').onclick=()=>openGame(1);$('cancelBtn').onclick=closeModal;
+$('modalBackdrop').onclick=e=>{if(e.target===$('modalBackdrop'))closeModal()};
+init();
+</script>
+</body>
+</html>
